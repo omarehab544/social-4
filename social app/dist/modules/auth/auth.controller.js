@@ -1,0 +1,27 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const auth_service_js_1 = __importDefault(require("./auth.service.js"));
+const validation_js_1 = require("../../common/middleware/validation.js");
+const authentication_js_1 = require("../../common/middleware/authentication.js");
+const auth_validation_js_1 = require("./auth.validation.js");
+const multer_cloud_js_1 = require("../../common/middleware/multer.cloud.js");
+const multer_enum_js_1 = require("../../common/enum/multer.enum.js");
+const authRouter = (0, express_1.Router)();
+authRouter.post("/signup", (0, validation_js_1.Validation)(auth_validation_js_1.signUpSchema), auth_service_js_1.default.signUp);
+authRouter.patch("/confirmEmail", (0, validation_js_1.Validation)(auth_validation_js_1.confirmEmailSchema), auth_service_js_1.default.confirmEmail);
+authRouter.patch("/resendOtp", (0, validation_js_1.Validation)(auth_validation_js_1.resendOtpSchema), auth_service_js_1.default.reSendOtp);
+authRouter.post("/signin", (0, validation_js_1.Validation)(auth_validation_js_1.signInSchema), auth_service_js_1.default.signIn);
+authRouter.post("/signin/google", (0, validation_js_1.Validation)(auth_validation_js_1.signInWithGoogleSchema), auth_service_js_1.default.signInWithGoogle);
+authRouter.post("/refresh-token", (0, validation_js_1.Validation)(auth_validation_js_1.refreshTokenSchema), auth_service_js_1.default.refreshToken);
+authRouter.patch("/logout", authentication_js_1.authentication, auth_service_js_1.default.logout);
+authRouter.patch("/forgetPassword", (0, validation_js_1.Validation)(auth_validation_js_1.forgetPasswordSchema), auth_service_js_1.default.forgetPassword);
+authRouter.patch("/resetPassword", (0, validation_js_1.Validation)(auth_validation_js_1.resetPasswordSchema), auth_service_js_1.default.resetPassword);
+authRouter.post("/uploads", authentication_js_1.authentication, (0, multer_cloud_js_1.multerCloud)({}).single("attachment"), auth_service_js_1.default.uploadFile);
+authRouter.post("/upload-large-file", authentication_js_1.authentication, (0, multer_cloud_js_1.multerCloud)({ storeType: multer_enum_js_1.StoreEnum.disk }).single("attachment"), auth_service_js_1.default.uploadLargeFile);
+authRouter.post("/upload-files", authentication_js_1.authentication, (0, multer_cloud_js_1.multerCloud)({ storeType: multer_enum_js_1.StoreEnum.disk }).array("attachments"), auth_service_js_1.default.uploadfiles);
+authRouter.post("/pre-signed-url", authentication_js_1.authentication, (0, validation_js_1.Validation)(auth_validation_js_1.preSignedUrlSchema), auth_service_js_1.default.preSignedUrl);
+exports.default = authRouter;

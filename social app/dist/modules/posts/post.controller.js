@@ -1,0 +1,20 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const post_service_js_1 = __importDefault(require("./post.service.js"));
+const validation_js_1 = require("../../common/middleware/validation.js");
+const authentication_js_1 = require("../../common/middleware/authentication.js");
+const comment_controller_js_1 = __importDefault(require("../comments/comment.controller.js"));
+const post_validation_js_1 = require("./post.validation.js");
+const postRouter = (0, express_1.Router)();
+postRouter.use("/:postId/comments", comment_controller_js_1.default);
+postRouter.post("/", authentication_js_1.authentication, (0, validation_js_1.Validation)(post_validation_js_1.createPostSchema), post_service_js_1.default.createPost);
+postRouter.get("/", authentication_js_1.authentication, (0, validation_js_1.Validation)(post_validation_js_1.getMyPostsSchema), post_service_js_1.default.getMyPosts);
+postRouter.get("/feed", authentication_js_1.authentication, (0, validation_js_1.Validation)(post_validation_js_1.getMyPostsSchema), post_service_js_1.default.getFeed);
+postRouter.get("/:postId", authentication_js_1.authentication, (0, validation_js_1.Validation)(post_validation_js_1.postIdSchema), post_service_js_1.default.getPost);
+postRouter.patch("/:postId", authentication_js_1.authentication, (0, validation_js_1.Validation)(post_validation_js_1.updatePostSchema), post_service_js_1.default.updatePost);
+postRouter.delete("/:postId", authentication_js_1.authentication, (0, validation_js_1.Validation)(post_validation_js_1.postIdSchema), post_service_js_1.default.deletePost);
+exports.default = postRouter;
